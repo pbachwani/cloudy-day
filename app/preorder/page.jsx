@@ -147,7 +147,7 @@ const products = [
 const Preorder = () => {
   return (
     <main className="w-full text-black bg-[#f5f0eb]">
-      <div className="flex flex-col h-full lg:h-screen justify-start items-start pt-32">
+      <div className="flex flex-col h-full lg:h-screen justify-start items-start lg:pt-32 pt-[40vh]">
         <div className="flex flex-col lg:items-center w-full lg:px-20 px-4 gap-4">
           {/* <div className="flex flex-col text-nowrap max-lg:font-semibold">
             <h2 className="text-3xl lg:text-7xl">Starting with the</h2>

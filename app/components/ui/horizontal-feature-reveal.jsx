@@ -1915,6 +1915,7 @@ export default function HorizontalFeatureReveal({
       ([entry]) => {
         if (entry.isIntersecting) {
           video.play().catch(() => {});
+          video.playsInline = true;
         } else {
           video.pause();
         }
@@ -1951,6 +1952,10 @@ export default function HorizontalFeatureReveal({
                 autoPlay
                 muted
                 loop
+                playsInline
+                webkit-playsinline="true"
+                disablePictureInPicture
+                preload="auto"
                 className="h-full w-screen object-cover object-[5%_50%]"
               />
             </div>

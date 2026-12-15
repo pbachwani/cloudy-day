@@ -51,7 +51,7 @@ const sections = [
       rotY: -Math.PI + 1.5,
       rotX: 0.05,
       x: 0,
-      y: 0.8,
+      y: -0.4,
       z: 1.7,
       scale: 0.7,
     },
@@ -98,12 +98,12 @@ const sections = [
       scale: 2.7,
     },
     poseM: {
-      rotY: -Math.PI + 1.3,
-      rotX: 0.2,
+      rotY: -Math.PI + 1.5,
+      rotX: 0,
       x: 0,
-      y: -0.5,
-      z: 0,
-      scale: 1,
+      y: -0.2,
+      z: 0.5,
+      scale: 0.9,
     },
   },
 
@@ -124,7 +124,7 @@ const sections = [
       scale: 1.7,
     },
     poseM: {
-      rotY: -Math.PI - 0.2,
+      rotY: -Math.PI + 0.2,
       rotX: -0.15,
       // rotZ: 0.15,
       x: 0,
@@ -328,9 +328,9 @@ export default function BottleHybrid({ product }) {
         <section
           id="detail3"
           key="detail3"
-          className={`flex min-h-screen items-end md:items-center py-16 px-6 md:px-16 justify-end text-left  bg-linear-to-b from-10% to-90% to-[#1f1f1f] from-[#0a1a2f]`}
+          className={`flex min-h-screen items-start md:items-center py-16 px-6 md:px-16 justify-end text-left  bg-linear-to-b from-10% to-90% to-[#1f1f1f] from-[#0a1a2f]`}
         >
-          <div className="max-w-lg">
+          <div className="max-w-lg sticky md:top-40 top-16">
             <p
               data-reveal
               className="mb-3 text-xs uppercase tracking-[0.2em] opacity-60"
@@ -400,7 +400,7 @@ export default function BottleHybrid({ product }) {
             </h2>
 
             <p data-reveal className="mb-4 font-medium ">
-              For ₹ 999/-
+              for ₹ 999/-
             </p>
           </div>
         </section>
@@ -409,7 +409,7 @@ export default function BottleHybrid({ product }) {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: ctaVisible ? 1 : 0 }}
-        className="absolute bottom-0 w-full h-screen flex items-end md:pb-28 pb-32 justify-center px-4"
+        className="absolute bottom-0 w-full h-screen flex items-end md:pb-28 pb-20 justify-center px-4"
       >
         {/* <ProductForm product={product} /> */}
         <AddToCartButton
