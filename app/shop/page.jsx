@@ -1,10 +1,12 @@
 import { getProducts } from "@/lib/shopify/api";
 import React from "react";
+import CloudSky from "../components/ui/CloudSky";
 
 const ShopPage = async () => {
   const products = await getProducts({ first: 20 });
   return (
     <main className="mx-auto max-w-6xl px-6 py-12">
+      {/* <CloudSky /> */}
       <h1 className="text-2xl font-semibold mb-8">Products</h1>
       {products.length === 0 ? (
         <p className="text-neutral-500">

@@ -1,23 +1,23 @@
 /* eslint-disable */
 // Cloud Sky — Originkit
 
-"use client"
+"use client";
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef } from "react";
 
-const MAX_DPR = 2
+const MAX_DPR = 2;
 
 // Found on a parameter grid; the look depends on these, so they are named.
-const PUFF_UP = 0.34 // ellipse radius above the puff centre
-const PUFF_DOWN = 0.19 // ...and below it. The gap IS the flat cumulus base.
-const ERODE = 0.7 // how hard the fbm eats into the blob edge
-const SHADOW_STEP = 0.085 // how far above a pixel the self-shadow samples
-const NEAR_CELL = 1.05 // cells across the short side, near layer
-const FAR_CELL = 2.15 // ...and far layer
-const FAR_MIX = 0.55 // aerial perspective: far cloud mixed toward the sky
-const NEAR_DRIFT = 0.055 // cells/sec at Speed 50
-const FAR_DRIFT = 0.026
-const CIRRUS_DRIFT = 0.014
+const PUFF_UP = 0.34; // ellipse radius above the puff centre
+const PUFF_DOWN = 0.19; // ...and below it. The gap IS the flat cumulus base.
+const ERODE = 0.7; // how hard the fbm eats into the blob edge
+const SHADOW_STEP = 0.085; // how far above a pixel the self-shadow samples
+const NEAR_CELL = 1.05; // cells across the short side, near layer
+const FAR_CELL = 2.15; // ...and far layer
+const FAR_MIX = 0.55; // aerial perspective: far cloud mixed toward the sky
+const NEAR_DRIFT = 0.055; // cells/sec at Speed 50
+const FAR_DRIFT = 0.026;
+const CIRRUS_DRIFT = 0.014;
 // A puff's half-width in cells. Clamped so the 5x5 neighbourhood below is
 // PROVABLY enough: a puff at cell offset o reaches this pixel whenever its
 // half-width exceeds |o| - 0.85, so a cell at |o| = 3 can only matter once w
@@ -25,18 +25,18 @@ const CIRRUS_DRIFT = 0.014
 // puffs get silently dropped -- measured against a wide-window ground truth,
 // 0.025% of pixels wrong with a worst error of 0.40, which paints as one hard
 // arc through the cloud.
-const PUFF_WMAX = 2.15
+const PUFF_WMAX = 2.15;
 // Sharpness of the soft-max that blends each puff's height contribution. See
 // blobs(): winner-take-all is what put the creases in the cloud body. Picked on
 // a sweep -- at 12 the crease count is 0 at every Size while the puff's own
 // top-to-bottom gradient keeps 91% of its spread; lower blurs the gradient away,
 // higher lets the jump climb back.
-const SHADE_BLEND = 12.0
+const SHADE_BLEND = 12.0;
 
 const VERT_SRC = `
 attribute vec2 a_pos;
 void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }
-`
+`;
 
 const FRAG_SRC = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -219,286 +219,319 @@ void main(){
 
   gl_FragColor = vec4(col, 1.0);
 }
-`
+`;
 
 function compile(gl, type, src) {
-    const sh = gl.createShader(type)
-    if (!sh) return null
-    gl.shaderSource(sh, src)
-    gl.compileShader(sh)
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        console.error("CloudSky shader:", gl.getShaderInfoLog(sh))
-        gl.deleteShader(sh)
-        return null
-    }
-    return sh
+  const sh = gl.createShader(type);
+  if (!sh) return null;
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    console.error("CloudSky shader:", gl.getShaderInfoLog(sh));
+    gl.deleteShader(sh);
+    return null;
+  }
+  return sh;
 }
 
 function parseColor(input, fb) {
-    if (!input) return fb
-    const str = String(input).trim()
-    if (str.charAt(0) === "#") {
-        let hex = str.slice(1)
-        if (hex.length === 3 || hex.length === 4) {
-            hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2] + (hex.length === 4 ? hex[3] + hex[3] : "")
-        }
-        if (hex.length >= 6) {
-            const r = parseInt(hex.slice(0, 2), 16)
-            const g = parseInt(hex.slice(2, 4), 16)
-            const b = parseInt(hex.slice(4, 6), 16)
-            const a = hex.length >= 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1
-            if (!isNaN(r) && !isNaN(g) && !isNaN(b)) return [r / 255, g / 255, b / 255, a]
-        }
-        return fb
+  if (!input) return fb;
+  const str = String(input).trim();
+  if (str.charAt(0) === "#") {
+    let hex = str.slice(1);
+    if (hex.length === 3 || hex.length === 4) {
+      hex =
+        hex[0] +
+        hex[0] +
+        hex[1] +
+        hex[1] +
+        hex[2] +
+        hex[2] +
+        (hex.length === 4 ? hex[3] + hex[3] : "");
     }
-    const m = str.match(/[\d.]+/g)
-    if (m && m.length >= 3) {
-        return [
-            Math.min(255, parseFloat(m[0])) / 255,
-            Math.min(255, parseFloat(m[1])) / 255,
-            Math.min(255, parseFloat(m[2])) / 255,
-            m.length >= 4 ? Math.min(1, parseFloat(m[3])) : 1,
-        ]
+    if (hex.length >= 6) {
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      const a = hex.length >= 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1;
+      if (!isNaN(r) && !isNaN(g) && !isNaN(b))
+        return [r / 255, g / 255, b / 255, a];
     }
-    return fb
+    return fb;
+  }
+  const m = str.match(/[\d.]+/g);
+  if (m && m.length >= 3) {
+    return [
+      Math.min(255, parseFloat(m[0])) / 255,
+      Math.min(255, parseFloat(m[1])) / 255,
+      Math.min(255, parseFloat(m[2])) / 255,
+      m.length >= 4 ? Math.min(1, parseFloat(m[3])) : 1,
+    ];
+  }
+  return fb;
 }
 
 function num(v, fb) {
-    return typeof v === "number" && isFinite(v) ? v : fb
+  return typeof v === "number" && isFinite(v) ? v : fb;
 }
 
 function clampN(v, lo, hi) {
-    return v < lo ? lo : v > hi ? hi : v
+  return v < lo ? lo : v > hi ? hi : v;
 }
 
-const CLOUD_DEFAULTS = { softness: 100, shadow: 100, cirrus: 45 }
-const SUN_DEFAULTS = { x: 78, y: 92, glow: "rgba(232, 243, 255, 0.9)" }
-const POINTER_DEFAULTS = { parallax: 100, wind: 100, damping: 20 }
+const CLOUD_DEFAULTS = { softness: 100, shadow: 100, cirrus: 45 };
+const SUN_DEFAULTS = { x: 78, y: 92, glow: "rgba(232, 243, 255, 0.9)" };
+const POINTER_DEFAULTS = { parallax: 100, wind: 100, damping: 20 };
 
 function __OriginkitBase_CloudSky(props) {
-    const {
-        style,
-        background = "#0075FF",
-        baseColor = "#B4D2F0",
-        accentColor = "#FFFFFF",
-        density = 100,
-        speed = 64,
-        size = 130,
-        clouds,
-        sun,
-        pointer,
-        width,
-        height,
-    } = props
+  const {
+    style,
+    background = "#0075FF",
+    baseColor = "#B4D2F0",
+    accentColor = "#f5f0eb",
+    density = 100,
+    speed = 64,
+    size = 130,
+    clouds,
+    sun,
+    pointer,
+    width,
+    height,
+  } = props;
 
-    // A group the designer never opened arrives undefined; spread-merging over a
-    // typed literal beats a hand-written ?? chain, where one missed key silently
-    // pins a control forever.
-    const clouds_ = { ...CLOUD_DEFAULTS, ...(clouds || {}) }
-    const sun_ = { ...SUN_DEFAULTS, ...(sun || {}) }
-    const pointer_ = { ...POINTER_DEFAULTS, ...(pointer || {}) }
+  // A group the designer never opened arrives undefined; spread-merging over a
+  // typed literal beats a hand-written ?? chain, where one missed key silently
+  // pins a control forever.
+  const clouds_ = { ...CLOUD_DEFAULTS, ...(clouds || {}) };
+  const sun_ = { ...SUN_DEFAULTS, ...(sun || {}) };
+  const pointer_ = { ...POINTER_DEFAULTS, ...(pointer || {}) };
 
-    const canvasRef = useRef(null)
-    const sizeRef = useRef({ w: 0, h: 0 })
-    sizeRef.current = { w: num(width, 0), h: num(height, 0) }
+  const canvasRef = useRef(null);
+  const sizeRef = useRef({ w: 0, h: 0 });
+  sizeRef.current = { w: num(width, 0), h: num(height, 0) };
 
-    // Every live input is read from a ref inside the loop. Putting any of them in
-    // the effect deps would rebuild the GL context on every colour tweak.
-    const vRef = useRef({})
-    vRef.current = {
-        zenith: background,
-        horizon: baseColor,
-        cloud: accentColor,
-        glow: sun_.glow,
-        coverage: clampN(num(density, 55), 0, 100) / 100,
-        speed: clampN(num(speed, 50), 0, 100) / 50,
-        size: clampN(num(size, 100), 20, 300) / 100,
-        softness: 4.5 / Math.max(0.15, clampN(num(clouds_.softness, 100), 20, 300) / 100),
-        shadow: clampN(num(clouds_.shadow, 100), 0, 200) / 100,
-        cirrus: clampN(num(clouds_.cirrus, 45), 0, 100) / 100,
-        sunX: clampN(num(sun_.x, 78), 0, 100) / 100,
-        sunY: clampN(num(sun_.y, 92), 0, 100) / 100,
-        parallax: clampN(num(pointer_.parallax, 100), 0, 300) / 100,
-        wind: clampN(num(pointer_.wind, 100), 0, 300) / 100,
-        damping: clampN(num(pointer_.damping, 20), 1, 100),
+  // Every live input is read from a ref inside the loop. Putting any of them in
+  // the effect deps would rebuild the GL context on every colour tweak.
+  const vRef = useRef({});
+  vRef.current = {
+    zenith: background,
+    horizon: baseColor,
+    cloud: accentColor,
+    glow: sun_.glow,
+    coverage: clampN(num(density, 55), 0, 100) / 100,
+    speed: clampN(num(speed, 50), 0, 100) / 50,
+    size: clampN(num(size, 100), 20, 300) / 100,
+    softness:
+      4.5 / Math.max(0.15, clampN(num(clouds_.softness, 100), 20, 300) / 100),
+    shadow: clampN(num(clouds_.shadow, 100), 0, 200) / 100,
+    cirrus: clampN(num(clouds_.cirrus, 45), 0, 100) / 100,
+    sunX: clampN(num(sun_.x, 78), 0, 100) / 100,
+    sunY: clampN(num(sun_.y, 92), 0, 100) / 100,
+    parallax: clampN(num(pointer_.parallax, 100), 0, 300) / 100,
+    wind: clampN(num(pointer_.wind, 100), 0, 300) / 100,
+    damping: clampN(num(pointer_.damping, 20), 1, 100),
+  };
+
+  const ptrRef = useRef({ x: 0, y: 0, inside: false });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const gl = canvas.getContext("webgl", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+    });
+    if (!gl) {
+      console.error("CloudSky: WebGL unavailable");
+      return;
     }
 
-    const ptrRef = useRef({ x: 0, y: 0, inside: false })
+    const vs = compile(gl, gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram();
+    if (!prog) return;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error("CloudSky link:", gl.getProgramInfoLog(prog));
+      return;
+    }
+    gl.useProgram(prog);
 
-    useEffect(() => {
-        const canvas = canvasRef.current
-        if (!canvas) return
-        const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false })
-        if (!gl) {
-            console.error("CloudSky: WebGL unavailable")
-            return
-        }
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW,
+    );
+    const aPos = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-        const vs = compile(gl, gl.VERTEX_SHADER, VERT_SRC)
-        const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG_SRC)
-        if (!vs || !fs) return
-        const prog = gl.createProgram()
-        if (!prog) return
-        gl.attachShader(prog, vs)
-        gl.attachShader(prog, fs)
-        gl.linkProgram(prog)
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-            console.error("CloudSky link:", gl.getProgramInfoLog(prog))
-            return
-        }
-        gl.useProgram(prog)
+    const locs = {};
+    const u = (name) => {
+      if (!(name in locs)) locs[name] = gl.getUniformLocation(prog, name);
+      return locs[name];
+    };
 
-        const buf = gl.createBuffer()
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf)
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-        const aPos = gl.getAttribLocation(prog, "a_pos")
-        gl.enableVertexAttribArray(aPos)
-        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
+    let raf = 0;
+    let last = performance.now();
+    // Each layer keeps its OWN accumulator, wrapped on the CPU. One shared
+    // clock scaled per layer would jump every time Speed changed, because the
+    // scale multiplies the whole elapsed time, not just what comes next.
+    let nearX = 0;
+    let farX = 0;
+    let cirrusX = 0;
+    let leanX = 0;
+    let leanY = 0;
 
-        const locs = {}
-        const u = (name) => {
-            if (!(name in locs)) locs[name] = gl.getUniformLocation(prog, name)
-            return locs[name]
-        }
+    const render = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const v = vRef.current;
+      const p = ptrRef.current;
 
-        let raf = 0
-        let last = performance.now()
-        // Each layer keeps its OWN accumulator, wrapped on the CPU. One shared
-        // clock scaled per layer would jump every time Speed changed, because the
-        // scale multiplies the whole elapsed time, not just what comes next.
-        let nearX = 0
-        let farX = 0
-        let cirrusX = 0
-        let leanX = 0
-        let leanY = 0
+      // Eased toward target; higher Damping settles faster.
+      const k = 1 - Math.exp(-v.damping * 0.12 * dt);
+      leanX += ((p.inside ? p.x : 0) - leanX) * k;
+      leanY += ((p.inside ? p.y : 0) - leanY) * k;
 
-        const render = (now) => {
-            const dt = Math.min(0.05, (now - last) / 1000)
-            last = now
-            const v = vRef.current
-            const p = ptrRef.current
+      // The pointer's horizontal offset ADDS to the wind, so dragging one
+      // way speeds the drift and the other way reverses it.
+      const gust = 1 + leanX * v.wind;
+      const rate = v.speed * gust;
+      nearX = (nearX - NEAR_DRIFT * rate * dt) % 1000;
+      farX = (farX - FAR_DRIFT * rate * dt) % 1000;
+      cirrusX = (cirrusX - CIRRUS_DRIFT * rate * dt) % 1000;
 
-            // Eased toward target; higher Damping settles faster.
-            const k = 1 - Math.exp(-v.damping * 0.12 * dt)
-            leanX += ((p.inside ? p.x : 0) - leanX) * k
-            leanY += ((p.inside ? p.y : 0) - leanY) * k
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      const cw = sizeRef.current.w || canvas.clientWidth || 1200;
+      const ch = sizeRef.current.h || canvas.clientHeight || 800;
+      const bw = Math.max(1, Math.round(cw * dpr));
+      const bh = Math.max(1, Math.round(ch * dpr));
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+      }
+      gl.viewport(0, 0, bw, bh);
 
-            // The pointer's horizontal offset ADDS to the wind, so dragging one
-            // way speeds the drift and the other way reverses it.
-            const gust = 1 + leanX * v.wind
-            const rate = v.speed * gust
-            nearX = (nearX - NEAR_DRIFT * rate * dt) % 1000
-            farX = (farX - FAR_DRIFT * rate * dt) % 1000
-            cirrusX = (cirrusX - CIRRUS_DRIFT * rate * dt) % 1000
+      const zen = parseColor(v.zenith, [0.369, 0.576, 0.824, 1]);
+      const hor = parseColor(v.horizon, [0.706, 0.824, 0.941, 1]);
+      const cld = parseColor(v.cloud, [1, 1, 1, 1]);
+      const glow = parseColor(v.glow, [0.91, 0.953, 1, 0.9]);
 
-            const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
-            const cw = sizeRef.current.w || canvas.clientWidth || 1200
-            const ch = sizeRef.current.h || canvas.clientHeight || 800
-            const bw = Math.max(1, Math.round(cw * dpr))
-            const bh = Math.max(1, Math.round(ch * dpr))
-            if (canvas.width !== bw || canvas.height !== bh) {
-                canvas.width = bw
-                canvas.height = bh
-            }
-            gl.viewport(0, 0, bw, bh)
+      gl.uniform2f(u("uRes"), bw, bh);
+      gl.uniform1f(u("uNearX"), nearX);
+      gl.uniform1f(u("uFarX"), farX);
+      gl.uniform1f(u("uCirrusX"), cirrusX);
+      gl.uniform1f(u("uCoverage"), v.coverage);
+      gl.uniform1f(u("uSize"), v.size);
+      gl.uniform1f(u("uSoftness"), v.softness);
+      gl.uniform1f(u("uShadow"), v.shadow);
+      gl.uniform1f(u("uCirrus"), v.cirrus);
+      gl.uniform2f(u("uSun"), v.sunX, v.sunY);
+      gl.uniform2f(
+        u("uParallax"),
+        -leanX * v.parallax * 0.07,
+        -leanY * v.parallax * 0.05,
+      );
+      gl.uniform3f(u("uZenith"), zen[0], zen[1], zen[2]);
+      gl.uniform3f(u("uHorizon"), hor[0], hor[1], hor[2]);
+      gl.uniform3f(u("uCloud"), cld[0], cld[1], cld[2]);
+      gl.uniform4f(u("uGlow"), glow[0], glow[1], glow[2], glow[3]);
 
-            const zen = parseColor(v.zenith, [0.369, 0.576, 0.824, 1])
-            const hor = parseColor(v.horizon, [0.706, 0.824, 0.941, 1])
-            const cld = parseColor(v.cloud, [1, 1, 1, 1])
-            const glow = parseColor(v.glow, [0.91, 0.953, 1, 0.9])
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      raf = requestAnimationFrame(render);
+    };
 
-            gl.uniform2f(u("uRes"), bw, bh)
-            gl.uniform1f(u("uNearX"), nearX)
-            gl.uniform1f(u("uFarX"), farX)
-            gl.uniform1f(u("uCirrusX"), cirrusX)
-            gl.uniform1f(u("uCoverage"), v.coverage)
-            gl.uniform1f(u("uSize"), v.size)
-            gl.uniform1f(u("uSoftness"), v.softness)
-            gl.uniform1f(u("uShadow"), v.shadow)
-            gl.uniform1f(u("uCirrus"), v.cirrus)
-            gl.uniform2f(u("uSun"), v.sunX, v.sunY)
-            gl.uniform2f(u("uParallax"), -leanX * v.parallax * 0.07, -leanY * v.parallax * 0.05)
-            gl.uniform3f(u("uZenith"), zen[0], zen[1], zen[2])
-            gl.uniform3f(u("uHorizon"), hor[0], hor[1], hor[2])
-            gl.uniform3f(u("uCloud"), cld[0], cld[1], cld[2])
-            gl.uniform4f(u("uGlow"), glow[0], glow[1], glow[2], glow[3])
+    // The rect RATIO is zoom-invariant -- offset and size scale together --
+    // so this is safe on a zoomed Framer canvas where absolute px are not.
+    const track = (e) => {
+      const r = canvas.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) {
+        ptrRef.current.inside = false;
+        return;
+      }
+      if (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      ) {
+        ptrRef.current.inside = false;
+        return;
+      }
+      ptrRef.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ptrRef.current.y = 1 - ((e.clientY - r.top) / r.height) * 2;
+      ptrRef.current.inside = true;
+    };
+    const onLeave = (e) => {
+      if (e.relatedTarget) return;
+      ptrRef.current.inside = false;
+    };
 
-            gl.drawArrays(gl.TRIANGLES, 0, 3)
-            raf = requestAnimationFrame(render)
-        }
+    window.addEventListener("pointermove", track);
+    window.addEventListener("pointerout", onLeave);
 
-        // The rect RATIO is zoom-invariant -- offset and size scale together --
-        // so this is safe on a zoomed Framer canvas where absolute px are not.
-        const track = (e) => {
-            const r = canvas.getBoundingClientRect()
-            if (r.width <= 0 || r.height <= 0) {
-                ptrRef.current.inside = false
-                return
-            }
-            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-                ptrRef.current.inside = false
-                return
-            }
-            ptrRef.current.x = ((e.clientX - r.left) / r.width) * 2 - 1
-            ptrRef.current.y = 1 - ((e.clientY - r.top) / r.height) * 2
-            ptrRef.current.inside = true
-        }
-        const onLeave = (e) => {
-            if (e.relatedTarget) return
-            ptrRef.current.inside = false
-        }
+    raf = requestAnimationFrame(render);
 
-        window.addEventListener("pointermove", track)
-        window.addEventListener("pointerout", onLeave)
+    // Never loseContext(): getContext returns the same context per canvas, so
+    // StrictMode's mount -> cleanup -> mount would reuse a force-lost one.
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", track);
+      window.removeEventListener("pointerout", onLeave);
+    };
+  }, []);
 
-        raf = requestAnimationFrame(render)
-
-        // Never loseContext(): getContext returns the same context per canvas, so
-        // StrictMode's mount -> cleanup -> mount would reuse a force-lost one.
-        return () => {
-            cancelAnimationFrame(raf)
-            window.removeEventListener("pointermove", track)
-            window.removeEventListener("pointerout", onLeave)
-        }
-    }, [])
-
-    return (
-        <div
-            style={{
-                position: "fixed",
-                inset: 0,
-                zIndex: -1,
-                overflow: "hidden",
-                background,
-                width: typeof width === "number" && width > 0 ? width : "100%",
-                height: typeof height === "number" && height > 0 ? height : "100%",
-                ...style,
-            }}
-        >
-            <canvas
-                ref={canvasRef}
-                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }}
-            />
-        </div>
-    )
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: -1,
+        overflow: "hidden",
+        background,
+        width: typeof width === "number" && width > 0 ? width : "100%",
+        height: typeof height === "number" && height > 0 ? height : "100%",
+        ...style,
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          display: "block",
+          pointerEvents: "none",
+        }}
+      />
+    </div>
+  );
 }
 
 const __originkitPresetProps = {
-  "clouds": {
-    "cirrus": 100,
-    "shadow": 70,
-    "softness": 200
+  clouds: {
+    cirrus: 100,
+    shadow: 70,
+    softness: 200,
   },
-  "sun": {
-    "x": 100,
-    "y": 100,
-    "glow": "#FFFFFF"
+  sun: {
+    x: 100,
+    y: 100,
+    glow: "#FFFFFF",
   },
-  "pointer": {
-    "wind": 300,
-    "damping": 50,
-    "parallax": 300
-  }
+  pointer: {
+    wind: 300,
+    damping: 50,
+    parallax: 300,
+  },
 };
 
 export default function CloudSky(props) {

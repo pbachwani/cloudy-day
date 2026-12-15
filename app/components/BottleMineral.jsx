@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import BottleSceneMineral from "./ui/BottleSceneMineral";
+import { useMediaQuery } from "react-responsive";
+
+import { motion } from "motion/react";
+import AddToCartButton from "./AddToCartButton";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,9 +25,10 @@ const sections = [
     id: "hero",
     align: "left",
     eyebrow: "Introducing",
-    title: "Hybrid Matte Sunscreen",
+    title: "Calm Mineral Sunscreen",
     body: "Confortable Everyday SPF",
     pose: { rotY: -0.65, rotX: 0, x: 1.4, y: 0, z: 0, scale: 1 },
+    poseM: { rotY: -0.4, rotX: 0, x: 0, y: -0.8, z: 0, scale: 0.9 },
   },
   {
     id: "detail1",
@@ -39,6 +44,14 @@ const sections = [
       y: -0.5,
       z: 0,
       scale: 2.7,
+    },
+    poseM: {
+      rotY: -Math.PI + 1.5,
+      rotX: 0.05,
+      x: 0,
+      y: 0.8,
+      z: 1.7,
+      scale: 0.7,
     },
   },
   {
@@ -58,6 +71,14 @@ const sections = [
       z: 0,
       scale: 2.7,
     },
+    poseM: {
+      rotY: -Math.PI + 1.5,
+      rotX: -0.2,
+      x: 0,
+      y: -0.5,
+      z: 0,
+      scale: 1.1,
+    },
   },
   {
     id: "detail3",
@@ -74,12 +95,22 @@ const sections = [
       z: 0,
       scale: 2.7,
     },
+    poseM: {
+      rotY: -Math.PI + 1.3,
+      rotX: 0.2,
+      x: 0,
+      y: -0.5,
+      z: 0,
+      scale: 1,
+    },
   },
+
+  // next
   {
     id: "closeup",
     align: "left",
     eyebrow: "Close up",
-    title: "Get closer",
+    title: "Ingredients",
     body: "Bottle scales up and tilts, good for a texture or ingredient story.",
     pose: {
       rotY: -Math.PI - 0.27,
@@ -90,6 +121,40 @@ const sections = [
       // z: 1,
       scale: 1.7,
     },
+    poseM: {
+      rotY: -Math.PI - 0.2,
+      rotX: -0.15,
+      // rotZ: 0.15,
+      x: 0,
+      y: -0.6,
+      z: 2,
+      scale: 0.9,
+    },
+  },
+  {
+    id: "closeup1",
+    align: "left",
+    eyebrow: "Close up",
+    title: "Ingredients",
+    body: "Bottle scales up and tilts, good for a texture or ingredient story.",
+    pose: {
+      rotY: -Math.PI + 0.17,
+      rotX: 0.05,
+      // rotZ: 0.15,
+      x: 0,
+      y: -0.08,
+      // z: 1,
+      scale: 1.5,
+    },
+    poseM: {
+      rotY: -Math.PI - 0.2,
+      rotX: -0.15,
+      // rotZ: 0.15,
+      x: 0,
+      y: -0.6,
+      z: 2,
+      scale: 0.9,
+    },
   },
   {
     id: "cta",
@@ -98,6 +163,7 @@ const sections = [
     title: "Add to cart",
     body: "Bottle returns to centre, smaller, as the final call to action.",
     pose: { rotY: -0.5, rotX: 0, x: 0, y: 0.4, z: -0.5, scale: 0.9 },
+    poseM: { rotY: -0.5, rotX: 0.05, x: 0, y: 0.4, z: -0.5, scale: 1 },
   },
 ];
 
@@ -107,7 +173,27 @@ const alignClass = {
   center: "justify-center text-center pt-[45vh]",
 };
 
-export default function BottleMineral() {
+export default function BottleMineral({ product }) {
+  let ctaVisible = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const ctaSection = document.getElementById("cta");
+      if (ctaSection) {
+        const rect = ctaSection.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight && rect.bottom >= 0;
+        ctaVisible[1](isVisible);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    // console.log(ctaVisible);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [ctaVisible]);
+  // Refs for the scroll trigger and the progress of the bottle animation
+  const isMobile = useMediaQuery({ maxWidth: 767 });
   const wrapRef = useRef(null);
   const progressRef = useRef(0); // 0 → sections.length - 1, read by the 3D scene every frame
 
@@ -146,26 +232,30 @@ export default function BottleMineral() {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => {
+    window.dispatchEvent(new Event("resize"));
+  }, []);
+
   return (
     <main ref={wrapRef} className="relative z-200 bg-transparent">
       <div className="z-10">
         <BottleSceneMineral
-          poses={sections.map((s) => s.pose)}
+          poses={sections.map((s) => (isMobile ? s.poseM : s.pose))}
           progressRef={progressRef}
         />
       </div>
 
-      <div className="relative md:-z-10 text-white bg-transparent">
+      <div className="relative -z-10 text-white bg-transparent">
         {/* Section 1 */}
         <section
           id="hero"
           key="hero"
-          className={`flex min-h-screen items-center px-6 md:px-16 justify-start text-left text-black relative`}
+          className={`flex min-h-screen items-start md:items-center max-md:mt-40 px-6 md:px-16 justify-start text-left text-black relative`}
         >
           <div className="max-w-2xl md:pl-20">
             <p
               data-reveal
-              className="mb-3  uppercase tracking-[0.2em] opacity-60"
+              className="mb-3 uppercase tracking-[0.2em] opacity-60"
             >
               Introducing
             </p>
@@ -190,9 +280,9 @@ export default function BottleMineral() {
         <section
           id="detail1"
           key="detail1"
-          className={`flex min-h-screen items-center px-6 md:px-16 justify-end text-left  bg-linear-to-b from-10% to-90% to-[#4a313e] from-[#87596A]`}
+          className={`flex min-h-screen items-center px-6 md:px-16 justify-end text-left  bg-linear-to-b from-10% to-90% to-[#4a313e] from-[#87596A] relative`}
         >
-          <div className="max-w-lg">
+          <div className="max-w-lg sticky md:top-40 top-16">
             <p
               data-reveal
               className="mb-3 text-xs uppercase tracking-[0.2em] opacity-60"
@@ -210,9 +300,9 @@ export default function BottleMineral() {
         <section
           id="detail2"
           key="detail2"
-          className={`flex min-h-screen items-center px-6 md:px-16 justify-end text-left bg-linear-to-b from-0% to-90% from-[#4a313e] to-[#87596A]`}
+          className={`flex min-h-screen items-center px-6 md:px-16 justify-start md:justify-end text-left bg-linear-to-b from-0% to-90% from-[#4a313e] to-[#87596A] relative`}
         >
-          <div className="max-w-lg gap-2 md:pr-20">
+          <div className="max-w-lg gap-2 md:pr-20 sticky md:top-40 top-16">
             <p
               data-reveal
               className="mb-3 text-xs uppercase tracking-[0.2em] opacity-60"
@@ -225,7 +315,7 @@ export default function BottleMineral() {
             </h2>
             <div data-reveal className="text-base flex flex-col gap-2 pl-1">
               <p>Hyaluronic : Hydrates and plumps</p>
-              <p>Titanium Dioxide : Mineral UV protection</p>
+              <p>Kaolin : Soaks up excess oil </p>
               <p>Vitamin E : Antioxidant protection</p>
             </div>
           </div>
@@ -234,7 +324,7 @@ export default function BottleMineral() {
         <section
           id="detail3"
           key="detail3"
-          className={`flex min-h-screen items-center px-6 md:px-16 justify-end text-left  bg-linear-to-b from-10% to-90% to-[#4a313e] from-[#87596A]`}
+          className={`flex min-h-screen items-end md:items-center py-16 px-6 md:px-16 justify-end text-left bg-linear-to-b from-10% to-90% to-[#4a313e] from-[#87596A]`}
         >
           <div className="max-w-lg">
             <p
@@ -250,9 +340,9 @@ export default function BottleMineral() {
         <section
           id="closeup"
           key="closeup"
-          className={`flex min-h-screen items-center px-6 md:px-16 text-black`}
+          className={`flex min-h-screen items-start md:items-center py-16 px-6 md:px-16 text-black relative`}
         >
-          <div className="max-w-xl md:pl-20">
+          <div className="max-w-xl md:pl-20 sticky md:top-40 top-16">
             <p
               data-reveal
               className="mb-2.5 text-xs uppercase tracking-[0.2em] opacity-60"
@@ -267,6 +357,25 @@ export default function BottleMineral() {
         </section>
         {/* Section 6 */}
         <section
+          id="closeup1"
+          key="closeup1"
+          className={`flex h-[80vh] items-start md:items-center py-16 px-6 md:px-16 text-black relative`}
+        >
+          <div className="max-w-xl md:pl-20 sticky md:top-40 top-16 hidden">
+            <p
+              data-reveal
+              className="mb-2.5 text-xs uppercase tracking-[0.2em] opacity-60"
+            ></p>
+            <h2 data-reveal className="mb-2 text-4xl font-medium md:text-6xl">
+              Everything you must know about your sunscreen,
+            </h2>
+            <p data-reveal className="mb-4 text-4xl font-medium md:text-6xl">
+              in one place.
+            </p>
+          </div>
+        </section>
+        {/* Section 7 */}
+        <section
           id="cta"
           key="cta"
           className={`flex min-h-screen items-center px-6 md:px-16 ${alignClass["center"]} text-black`}
@@ -279,12 +388,27 @@ export default function BottleMineral() {
             <h2 data-reveal className="mb-2 text-4xl font-medium md:text-6xl">
               Pre-order now
             </h2>
-            {/* <p data-reveal className="mb-4 text-4xl font-medium md:text-6xl">
-              in one place.
-            </p> */}
+            <p data-reveal className="mb-4 font-medium ">
+              For ₹ 1,199/-
+            </p>
           </div>
         </section>
       </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: ctaVisible ? 1 : 0 }}
+        className="absolute bottom-0 w-full h-screen flex items-end md:pb-28 pb-32 justify-center px-4"
+      >
+        {/* <ProductForm product={product} /> */}
+        <AddToCartButton
+          variantId={product?.variants?.[0]?.id}
+          availableForSale={product?.variants?.[0]?.availableForSale}
+          label="Add to cart"
+          className="z-2000"
+          buttonColor="#87596A"
+        />
+      </motion.div>
     </main>
   );
 }

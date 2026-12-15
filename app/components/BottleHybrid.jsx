@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import BottleSceneHybrid from "./ui/BottleSceneHybrid";
 import { useMediaQuery } from "react-responsive";
+import ProductForm from "../products/[handle]/ProductForm";
+import AddToCartButton from "./AddToCartButton";
+
+import { motion } from "motion/react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,7 +115,7 @@ const sections = [
     title: "Ingredients",
     body: "Bottle scales up and tilts, good for a texture or ingredient story.",
     pose: {
-      rotY: -Math.PI + 0.27,
+      rotY: -Math.PI - 0.27,
       rotX: 0.05,
       // rotZ: 0.15,
       x: 1.6,
@@ -170,7 +175,26 @@ const alignClass = {
   center: "justify-center text-center pt-[45vh]",
 };
 
-export default function BottleHybrid() {
+export default function BottleHybrid({ product }) {
+  let ctaVisible = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const ctaSection = document.getElementById("cta");
+      if (ctaSection) {
+        const rect = ctaSection.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight && rect.bottom >= 0;
+        ctaVisible[1](isVisible);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    // console.log(ctaVisible);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [ctaVisible]);
+  // Refs for the scroll trigger and the progress of the bottle animation
   const isMobile = useMediaQuery({ maxWidth: 767 });
   const wrapRef = useRef(null);
   const progressRef = useRef(0); // 0 → sections.length - 1, read by the 3D scene every frame
@@ -210,6 +234,9 @@ export default function BottleHybrid() {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => {
+    window.dispatchEvent(new Event("resize"));
+  }, []);
   return (
     <main ref={wrapRef} className="relative z-200 bg-transparent">
       <div className="z-10">
@@ -335,6 +362,7 @@ export default function BottleHybrid() {
             </p>
           </div>
         </section>
+        {/* Section 6 */}
         <section
           id="closeup1"
           key="closeup1"
@@ -356,7 +384,7 @@ export default function BottleHybrid() {
             </p>
           </div>
         </section>
-        {/* Section 6 */}
+        {/* Section 7 */}
         <section
           id="cta"
           key="cta"
@@ -370,12 +398,29 @@ export default function BottleHybrid() {
             <h2 data-reveal className="mb-2 text-4xl font-medium md:text-6xl">
               Pre-order now
             </h2>
-            {/* <p data-reveal className="mb-4 text-4xl font-medium md:text-6xl">
-              in one place.
-            </p> */}
+
+            <p data-reveal className="mb-4 font-medium ">
+              For ₹ 999/-
+            </p>
           </div>
         </section>
       </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: ctaVisible ? 1 : 0 }}
+        className="absolute bottom-0 w-full h-screen flex items-end md:pb-28 pb-32 justify-center px-4"
+      >
+        {/* <ProductForm product={product} /> */}
+        <AddToCartButton
+          variantId={product?.variants?.[0]?.id}
+          availableForSale={product?.variants?.[0]?.availableForSale}
+          label="Add to cart"
+          className="z-2000"
+          productName={product?.title}
+          buttonColor="#36445B"
+        />
+      </motion.div>
     </main>
   );
 }

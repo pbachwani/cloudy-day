@@ -6,7 +6,7 @@ import { useGLTF, Environment } from "@react-three/drei";
 import * as THREE from "three";
 
 // Put your file at /public/models/hybrid.glb
-const MODEL_URL = "/models/mineral.glb";
+const MODEL_URL = "/models/mineral-new.glb";
 const TARGET_HEIGHT = 2; // the bottle is normalised to this height, so pose values are model-independent
 
 const smooth = (t) => t * t * (3 - 2 * t);
