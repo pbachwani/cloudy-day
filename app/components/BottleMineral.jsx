@@ -280,7 +280,7 @@ export default function BottleMineral({ product }) {
         <section
           id="detail1"
           key="detail1"
-          className={`flex min-h-screen items-start px-6 md:px-16 justify-end text-left  bg-linear-to-b from-10% to-90% to-[#4a313e] from-[#87596A] relative`}
+          className={`flex min-h-screen items-center px-6 md:px-16 justify-end text-left  bg-linear-to-b from-10% to-90% to-[#4a313e] from-[#87596A] relative`}
         >
           <div className="max-w-lg sticky md:top-40 top-16">
             <p

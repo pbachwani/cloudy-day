@@ -1491,6 +1491,7 @@ import Link from "next/link";
 import React, { useEffect, useId, useRef } from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
+import PreorderButton from "./PreorderButton";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -1516,16 +1517,16 @@ function prefersReducedMotion() {
 // The track is 5 slides wide, so the starter slide has fully left the screen at
 // 1/4 of the way (0.25). That's where the ride starts.
 const DESKTOP_ROAD_TIMING = {
-  fadeIn: [0.2, 0.27],
-  ride: [0.25, 0.9],
+  fadeIn: [0.25, 0.33],
+  ride: [0.25, 1],
   fadeOut: [0.95, 0.99],
 };
 
 // Mobile: progress runs from "slide 01 enters the screen" to "section ends".
 const MOBILE_ROAD_TIMING = {
   fadeIn: [0, 0.03],
-  ride: [0, 0.9],
-  fadeOut: [0.9, 1],
+  ride: [0, 1],
+  fadeOut: [0.9, 0.99],
 };
 
 const clamp01 = gsap.utils.clamp(0, 1);
@@ -1938,12 +1939,14 @@ export default function HorizontalFeatureReveal({
       }}
     >
       <div className="sticky top-0 flex h-screen w-screen items-center overflow-hidden max-[1025px]:static max-[1025px]:h-auto max-[1025px]:w-full max-[1025px]:overflow-visible z-20">
-        <div className="industry-container flex w-full flex-col flex-nowrap min-[1026px]:w-fit min-[1026px]:flex-row">
+        <div className="industry-container flex w-full flex-col flex-nowrap min-[1025px]:w-fit min-[1025px]:flex-row">
           {/* starter slide */}
           <div className="industry-card relative z-2000 h-screen w-screen bg-[#36445B] max-[1025px]:h-svh max-[1025px]:w-full ">
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-pulse z-10">
+            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-pulse z-30">
               <span>scroll</span>
             </div>
+
+            {/* video div */}
             <div className="absolute top-0 h-screen w-full max-[1025px]:h-full">
               <video
                 ref={videoRef}
@@ -1959,6 +1962,25 @@ export default function HorizontalFeatureReveal({
                 className="h-full w-screen object-cover object-[5%_50%]"
               />
             </div>
+
+            {/* logo div */}
+            <motion.div
+              // initial={{ opacity: 0 }}
+              // animate={{ opacity: show ? 1 : 0 }}
+              // exit={{ opacity: 0 }}
+              // transition={{ duration: 0.4, delay: 1 }}
+              className="absolute inset-0 h-screen w-full bg-black/20 z-20 flex justify-center items-center"
+            >
+              <motion.img
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7, delay: 1 }}
+                src="/images/logo-blue.svg"
+                alt=""
+                className="lg:w-[50vw] w-[80vw] h-auto object-cover"
+              />
+            </motion.div>
           </div>
 
           {/* SLIDE 01 */}
@@ -1986,7 +2008,7 @@ export default function HorizontalFeatureReveal({
 
           <article className="industry-card flex h-screen w-screen justify-between gap-[5vw] bg-[#f5f0eb] text-[#36445B] min-[1026px]:pl-20 max-[1025px]:h-auto max-[1025px]:w-full max-[1025px]:flex-col max-[1025px]:gap-0">
             <div className="flex w-[60%] flex-col gap-[5vh] pt-[12%] max-[1025px]:order-2 max-[1025px]:w-full max-[1025px]:px-5 max-[1025px]:py-12">
-              <div className="flex flex-col gap-[4vh]">
+              <div className="flex flex-col gap-[4vh] bg-[#f5f0eb]">
                 <div className="mt-4 space-y-[1.5vw] text-xl max-[1025px]:mt-0 max-[1025px]:space-y-5">
                   <p className="industry-content">
                     Skincare was becoming increasingly complicated. Too many
@@ -1998,10 +2020,25 @@ export default function HorizontalFeatureReveal({
                   </p>
 
                   <p className="industry-content">
-                    Every product should have a purpose, every formula should
-                    solve a specific problem, and everything else should be kept
-                    to a minimum.{" "}
+                    Every product should have a{" "}
+                    <span className="font-bold">purpose</span>, every formula
+                    should solve a{" "}
+                    <span className="font-bold">specific problem</span>, and
+                    everything else should be{" "}
+                    <span className="font-bold">kept to a minimum.</span>{" "}
                   </p>
+                  {/* <div className="flex flex-col text-lg">
+                    <p className="industry-content">
+                      Every product should have a{" "}
+                      <span className="font-bold">purpose</span>
+                    </p>
+                    <p className="industry-content">
+                      every formula should solve a specific problem
+                    </p>
+                    <p className="industry-content">
+                      and everything else should be kept to a minimum.
+                    </p>
+                  </div> */}
                 </div>
               </div>
             </div>
@@ -2052,23 +2089,19 @@ export default function HorizontalFeatureReveal({
                 <h3 className="industry-title text-3xl leading-[1.3] font-semibold lg:text-6xl">
                   Because sometimes, doing one thing well is enough.
                 </h3>
-                <motion.div
+                {/* <motion.div
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   transition={{
                     duration: 0.7,
-                    delay: 1.2,
+                    delay: 1,
                     ease: [0.645, 0.045, 0.355, 1],
                   }}
-                  className=""
+                  className="w-fit translate-x-2 rounded-full bg-[#36445B] px-8 py-2 text-[#f5f0eb] underline-offset-3 transition-all duration-300 ease-out hover:bg-[#f5f0eb] hover:text-[#36445B] hover:underline max-lg:underline inline-block"
                 >
-                  <Link
-                    href={"/preorder"}
-                    className="w-fit translate-x-2 rounded-full bg-[#36445B] px-8 py-2.5 text-[#f5f0eb] underline-offset-4 transition-all duration-300 ease-out hover:bg-[#f5f0eb] hover:text-[#36445B] hover:underline max-[1025px]:inline-block max-[1025px]:translate-x-0 "
-                  >
-                    Preorder now
-                  </Link>
-                </motion.div>
+                  <Link href={"/preorder"}>Preorder now</Link>
+                </motion.div> */}
+                <PreorderButton />
               </div>
             </div>
 

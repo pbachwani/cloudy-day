@@ -37,13 +37,46 @@
 
 // export default Navbar;
 
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { motion } from "motion/react";
 
 const Navbar = ({ itemCount }) => {
+  // const [show, setShow] = useState(false);
+  // const [lastScrollY, setLastScrollY] = useState(0);
+
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     const currentY = window.scrollY;
+
+  //     if (currentY > lastScrollY && currentY > 500) {
+  //       // scrolling down
+  //       setShow(true);
+  //     } else {
+  //       setShow(false);
+  //       // scrolling up
+  //     }
+
+  //     setLastScrollY(currentY);
+  //     // console.log("current Y: ", currentY);
+  //     // console.log("last Y: ", lastScrollY);
+  //   };
+
+  //   window.addEventListener("scroll", handleScroll);
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  // }, [lastScrollY]);
+
   return (
-    <nav className="absolute w-full flex items-center justify-center z-2000 top-0">
+    <motion.nav
+      // initial={{ opacity: 0 }}
+      // animate={{ opacity: show ? 1 : 0 }}
+      // exit={{ opacity: 0 }}
+      // transition={{ duration: 0.4, delay: 1 }}
+      className="absolute w-full flex items-center justify-center z-2000 top-0"
+    >
       <div className="fixed md:top-8 top-4 left-1/2 -translate-x-1/2 flex items-center gap-8 pr-8 bg-[#36445B]/80 backdrop-blur-md w-fit max-w-[90%] h-12 rounded-full text-white">
         {/* Logo */}
         <Link
@@ -60,7 +93,7 @@ const Navbar = ({ itemCount }) => {
           />
         </Link>
 
-        <Link href="/" className="font-semibold max-md:hidden shrink-0">
+        <Link href="/" className="font-semibold hidden shrink-0">
           Home
         </Link>
 
@@ -83,33 +116,8 @@ const Navbar = ({ itemCount }) => {
           {itemCount > 0 && <span>({itemCount})</span>}
         </Link>
       </div>
-    </nav>
+    </motion.nav>
   );
 };
 
 export default Navbar;
-
-{
-  /* import {Frost} from "@/components/canvasui/Frost";
-<Frost
-  strength={0.7}
-  opacity={0.6}
-  haze={0.5}
-  refraction={1}
-  highlight={0.3}
-  meltRadius={0.25}
-  meltStrength={0.75}
-  refreeze={2}
-  meltNoise={0.25}
-  meltEdges
-  tintStrength={0.3}
-  frost={0.05}
-  contrast={3}
-  crispness={1}
-  detail={2}
-  textureScale={2}
-  shimmer={0}
-  tintThin={[0.23, 0.29, 0.39]}
-  tintThick={[0.23, 0.29, 0.39]}
-></Frost> */
-}

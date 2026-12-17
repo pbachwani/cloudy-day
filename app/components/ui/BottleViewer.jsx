@@ -92,7 +92,7 @@ function Model({ url }) {
 const BottleViewer = ({ model, className = "" }) => {
   return (
     <div
-      className={`relative aspect-auto w-fit ${className} cursor-grab active:cursor-grabbing`}
+      className={`relative aspect-auto w-fit ${className} cursor-grab active:cursor-grabbing `}
     >
       <Canvas
         dpr={[1, 2]}
@@ -100,17 +100,17 @@ const BottleViewer = ({ model, className = "" }) => {
         gl={{ alpha: true }}
       >
         <ambientLight intensity={0.6} />
-        <directionalLight position={[5, 5, 5]} intensity={1.5} />
+        <directionalLight position={[5, 5, 5]} intensity={1.2} />
 
         <Suspense fallback={null}>
-          <Bounds fit clip observe margin={1.5}>
+          <Bounds fit clip observe margin={1}>
             <Model url={model} />
           </Bounds>
 
           <Environment preset="city" />
 
           <ContactShadows
-            position={[0, -1.4, 0]}
+            position={[2, -1.4, 3]}
             opacity={0.35}
             blur={2.5}
             scale={15}
@@ -127,6 +127,14 @@ const BottleViewer = ({ model, className = "" }) => {
           maxPolarAngle={Math.PI / 1.8}
         />
       </Canvas>
+
+      <div className="absolute left-2 bottom-2 text-xs">
+        <img
+          src="/images/360-icon.png"
+          alt=""
+          className="w-8 h-8 object-cover"
+        />
+      </div>
     </div>
   );
 };

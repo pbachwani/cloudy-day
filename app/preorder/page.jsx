@@ -147,7 +147,7 @@ const products = [
 const Preorder = () => {
   return (
     <main className="w-full text-black bg-[#f5f0eb]">
-      <div className="flex flex-col h-full lg:h-screen justify-start items-start lg:pt-32 pt-[40vh]">
+      <div className="flex flex-col h-full lg:h-screen justify-start items-start lg:pt-32 pt-[30vh]">
         <div className="flex flex-col lg:items-center w-full lg:px-20 px-4 gap-4">
           {/* <div className="flex flex-col text-nowrap max-lg:font-semibold">
             <h2 className="text-3xl lg:text-7xl">Starting with the</h2>
@@ -173,10 +173,13 @@ const Preorder = () => {
               style={{
                 "--product-color": p.color,
               }}
-              className="group relative isolate flex flex-col items-center lg:w-1/2 lg:pb-10 before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(to_top,var(--product-color)_0%,transparent_80%)] before:opacity-0 before:transition-opacity before:duration-400 hover:before:opacity-100 focus-within:before:opacity-100 pb-10"
+              className="group relative isolate flex flex-col items-center lg:w-1/2 lg:pb-20 pb-20 before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(to_top,var(--product-color)_0%,transparent_80%)] before:opacity-0 before:transition-opacity before:duration-400 hover:before:opacity-100 focus-within:before:opacity-100"
             >
               {/* Bottle stays free to drag / rotate — no link overlay on it */}
-              <BottleViewer model={p.model} className="w-full h-120" />
+              <BottleViewer
+                model={p.model}
+                className="w-fit h-100 lg:h-90 max-lg:my-4"
+              />
 
               {/* Everything in this block is one big click target */}
               <div className="relative flex flex-col items-center gap-3 px-4 text-center">
