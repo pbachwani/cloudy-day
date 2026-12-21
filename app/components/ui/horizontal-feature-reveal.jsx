@@ -1976,7 +1976,7 @@ export default function HorizontalFeatureReveal({
                 whileInView={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.7, delay: 1 }}
-                src="/images/logo-blue.svg"
+                src="/images/logo-cream.svg"
                 alt=""
                 className="lg:w-[50vw] w-[80vw] h-auto object-cover"
               />
