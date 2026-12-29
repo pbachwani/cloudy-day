@@ -2027,18 +2027,25 @@ export default function HorizontalFeatureReveal({
                     everything else should be{" "}
                     <span className="font-bold">kept to a minimum.</span>{" "}
                   </p>
-                  {/* <div className="flex flex-col text-lg">
-                    <p className="industry-content">
-                      Every product should have a{" "}
-                      <span className="font-bold">purpose</span>
-                    </p>
-                    <p className="industry-content">
-                      every formula should solve a specific problem
-                    </p>
-                    <p className="industry-content">
-                      and everything else should be kept to a minimum.
-                    </p>
-                  </div> */}
+
+                  <div className="industry-content flex flex-col justify-between items-start text-lg ">
+                    <p className="industry-content mt-4">Pick your favourite</p>
+
+                    <div className="flex flex-col md:flex-row justify-between md:gap-4 z-30">
+                      <Link
+                        href="/preorder/mineral"
+                        className="industry-content mt-4 font-bold bg-[#87596A] px-4 py-1.5 rounded-full text-white hover:underline h-full text-nowrap"
+                      >
+                        Calm Mineral Sunscreen
+                      </Link>
+                      <Link
+                        href="/preorder/hybrid"
+                        className="industry-content mt-4 font-bold bg-[#36445B] px-4 py-1.5 rounded-full text-white hover:underline h-full text-nowrap"
+                      >
+                        Hybrid Matte Sunscreen
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2076,7 +2083,7 @@ export default function HorizontalFeatureReveal({
               <img
                 src="/images/homepage/img3.avif"
                 alt="Sunscreen in a Car while Driving"
-                className="industry-img h-screen w-auto max-w-none origin-center object-cover max-[1025px]:h-full max-[1025px]:w-full"
+                className="industry-img h-screen w-auto max-w-none origin-left md:origin-center object-cover max-[1025px]:h-full max-[1025px]:w-full"
               />
             </div>
           </article>
@@ -2121,7 +2128,7 @@ export default function HorizontalFeatureReveal({
           after the starter slide and out again once the road is complete.
           The road is 150vw wide on every screen, so the svg pans sideways by
           up to 25vw each way to follow Didi. */}
-      <div className="road-wrap invisible fixed bottom-8 left-1/2 z-20 w-[150vw] -translate-x-1/2 overflow-visible opacity-0">
+      <div className="road-wrap invisible fixed bottom-8 left-1/2 z-20 w-[150vw] -translate-x-1/2 overflow-visible opacity-0 pointer-events-none">
         <svg
           viewBox="0 0 1719 265"
           xmlns="http://www.w3.org/2000/svg"
