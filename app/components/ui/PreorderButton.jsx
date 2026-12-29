@@ -47,9 +47,11 @@ export default function PreorderButton() {
         ease: [0.645, 0.045, 0.355, 1],
         delay: 0.5,
       }}
-      className="w-fit translate-x-2 rounded-full bg-[#36445B] px-8 py-2 text-[#f5f0eb] underline-offset-3 transition-all duration-300 ease-out hover:bg-[#f5f0eb] hover:text-[#36445B] underline inline-block"
+      className="w-fit translate-x-2 rounded-full bg-[#36445B] px-8 pt-1.5 pb-2 text-[#f5f0eb] underline-offset-3 transition-all duration-300 ease-out hover:bg-[#f5f0eb] hover:text-[#36445B] "
     >
-      <Link href="/preorder">Preorder now</Link>
+      <Link href="/preorder" className="underline">
+        Shop now
+      </Link>
     </motion.div>
   );
 }

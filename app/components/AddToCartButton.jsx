@@ -130,7 +130,7 @@ export default function AddToCartButton({
       </div>
       <p className="mt-4">
         Shipping starts{" "}
-        <span className="font-bold w-fit"> 27th December 2026</span>
+        <span className="font-bold w-fit"> 4th January 2027</span>
       </p>
     </div>
   );
